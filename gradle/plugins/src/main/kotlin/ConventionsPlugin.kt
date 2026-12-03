@@ -12,7 +12,7 @@ class ConventionsPlugin : Plugin<Project> {
 
         pluginManager.withPlugin("org.jetbrains.kotlin.jvm") {
             val kotlinVersion = getKotlinPluginVersion()
-            configurations.matching { it.name != "detekt" && !it.name.startsWith("ktlint") }.configureEach { configuration ->
+            configurations.matching { it.name != "detekt" && !it.name.startsWith("ktlint") && !it.name.startsWith("dokka") }.configureEach { configuration ->
                 configuration.resolutionStrategy.eachDependency { details ->
                     if (details.requested.group == "org.jetbrains.kotlin" && details.requested.name.startsWith("kotlin")) {
                         details.useVersion(kotlinVersion)
