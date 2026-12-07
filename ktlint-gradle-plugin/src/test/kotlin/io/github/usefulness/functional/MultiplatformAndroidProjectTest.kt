@@ -43,8 +43,8 @@ internal class MultiplatformAndroidProjectTest : WithGradleTest.Android() {
         )
 
         buildAndFail("lintKotlin").apply {
-            assertThat(output).containsPattern(".*$className.kt.* Lint error > \\[.*] Missing spacing before \"\\{\"".toPattern())
-            assertThat(output).containsPattern(".*$className.kt.* Lint error > \\[.*] Unexpected spacing before \"\\(\"".toPattern())
+            assertThat(output).containsPattern(".*$className.kt.* Lint error > \\[.*] Missing spacing before '\\{'".toPattern())
+            assertThat(output).containsPattern(".*$className.kt.* Lint error > \\[.*] Unexpected spacing before '\\('".toPattern())
             output.lines().filter { it.contains("Lint error") }.forEach { line ->
                 val filePath = pathPattern.find(line)?.groups?.get(1)?.value.orEmpty()
                 assertThat(File(filePath)).exists()

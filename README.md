@@ -4,7 +4,7 @@
 [![Latest Version](https://img.shields.io/maven-metadata/v/https/plugins.gradle.org/m2/io/github/usefulness/ktlint-gradle-plugin/maven-metadata.xml?label=gradle)](https://plugins.gradle.org/plugin/io.github.usefulness.ktlint-gradle-plugin)
 ![Maven Central](https://img.shields.io/maven-central/v/io.github.usefulness/ktlint-gradle-plugin)
 
-Gradle wrapper for [pinterest/ktlint](https://github.com/pinterest/ktlint)
+Gradle wrapper for [ktlint/ktlint](https://github.com/ktlint/ktlint)
 
 ### Installation
 
@@ -28,7 +28,7 @@ Given the plugin is just a wrapper and follows its own release cycle, it may a g
 ktlint = "x.y.z"
 
 [libraries]
-ktlint-cli = { module = "com.pinterest.ktlint:ktlint-cli", version.ref = "ktlint" } 
+ktlint-cli = { module = "io.github.ktlint.core:ktlint-cli", version.ref = "ktlint" }
 ```
 \+ then 
 ```groovy
@@ -42,6 +42,7 @@ ktlint {
 
 | plugin version | min gradle version | min ktlint version |
 |----------------|--------------------|--------------------|
+| 0.15.0+        | 9.1.0              | 2.0.0              |
 | 0.12.0+        | 9.1.0              | 1.0.0              |
 | 0.11.0+        | 8.5                | 1.0.0              |
 | 0.7.0+         | 8.0                | 1.0.0              |
@@ -83,7 +84,7 @@ ktlint {
     reporters = ["checkstyle", "html", "json", "plain", "sarif"]
     experimentalRules = true
     disabledRules = ["no-wildcard-imports", "experimental:annotation", "your-custom-rule:no-bugs"]
-    ktlintVersion = "2.0.0-SNAPSHOT"
+    ktlintVersion = "2.0.0"
     chunkSize = 50
     baselineFile.set(file("config/ktlint_baseline.xml"))
     ignoreFilesUnderBuildDir = true
@@ -91,15 +92,12 @@ ktlint {
 ```
 
 - `ignoreFailures` - makes the `LintTask` tasks always pass
-- `reporters` - defines enable [reporters](https://pinterest.github.io/ktlint/install/cli/#violation-reporting) for all
+- `reporters` - defines enable [reporters](https://ktlint.github.io/ktlint/latest/install/cli/#violation-reporting) for all
   tasks.
-- `experimentalRules` - enables rules from ktlint [Experimental](https://pinterest.github.io/ktlint/rules/experimental/)
+- `experimentalRules` - enables rules from ktlint [Experimental](https://ktlint.github.io/ktlint/latest/rules/experimental/)
   ruleset.
 - `disabledRules` - can include an array of rule ids you wish to disable
-- `ktlintVersion` There is a basic support for overriding ktlint version, but the plugin doesn't guarantee backwards
-  compatibility with all `ktlint` versions.
-  Errors like `java.lang.NoSuchMethodError:` or `com/pinterest/ktlint/core/KtLint$Params` can be thrown if
-  provided `ktlint` version isn't compatible with the latest ktlint apis.
+- `ktlintVersion` - overrides the `ktlint` version. Only ktlint `2.x` is supported, use plugin `0.14.x` to run ktlint `1.x`.
 
 - `chunkSize` - defines how many files will be processed by a single gradle worker in parallel
 - `baselineFile` - points at location of baseline file containing _known_ offenses that will be ignored during `lintKotlin` task execution
@@ -142,9 +140,10 @@ dependencies {
     ktlintRuleSet(files("libs/my-custom-ktlint-rules.jar"))
     ktlintRuleSet(project(":ktlint-custom-rules"))
     ktlintRuleSet("org.other.ktlint:custom-rules:1.0")
-    ktlintRuleSet("io.nlopez.compose.rules:ktlint:0.3.3")
 }
 ```
+
+Rule sets have to be built against ktlint `2.x` (`RuleSetV2Provider`). Rule sets built for ktlint `1.x` (`RuleSetProviderV3`) fail the build, see [migrating to ktlint 2.x](https://ktlint.github.io/ktlint/latest/api/migrate-to-ktlint-2.x/).
 
 Credits
 ---

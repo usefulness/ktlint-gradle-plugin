@@ -105,7 +105,7 @@ class ReportersTest : WithGradleTest.Kotlin() {
 
                 ktlint {
                     reporters = ['sarif']
-                    ktlintVersion = "0.49.0"
+                    ktlintVersion = "2.0.0-ALPHA-5"
                 }
 
                 """
@@ -114,8 +114,8 @@ class ReportersTest : WithGradleTest.Kotlin() {
 
         build("lintKotlin").apply {
             val reportContent = projectRoot.resolve("build/reports/ktlint/main-lint.sarif.json")
-            assertThat(reportContent).content().contains(""""version": "0.49.0"""")
-            assertThat(reportContent).content().contains(""""semanticVersion": "0.49.0"""")
+            assertThat(reportContent).content().contains(""""version": "2.0.0-ALPHA-5"""")
+            assertThat(reportContent).content().contains(""""semanticVersion": "2.0.0-ALPHA-5"""")
         }
     }
 
@@ -144,7 +144,8 @@ body {
 }
 h3 {
     font-size: 12pt;
-}</style>
+}
+</style>
 </head>
 <body>
 <p>Congratulations, no issues found!</p>
@@ -164,8 +165,14 @@ private fun expectedFailedPlain() = """
 src/main/kotlin/FirstClass.kt:1:1: File 'FirstClass.kt' contains a single top level declaration and should be named 'WrongClassName.kt' (standard:filename)
 src/main/kotlin/SecondClass.kt:1:1: File 'SecondClass.kt' contains a single top level declaration and should be named 'MultipleOffencesInSingleSourceSet.kt' (standard:filename)
 
-Summary error count (descending) by rule:
-  standard:filename: 2
+Summary of violations (descending on total) by by rule:
+  |-------------------|---------------|----------------------|-------------------------|-------|
+  | Category          | Autocorrected | Can be autocorrected | Cannot be autocorrected | Total |
+  |-------------------|---------------|----------------------|-------------------------|-------|
+  | standard:filename |       0       |           0          |            2            |   2   |
+  |-------------------|---------------|----------------------|-------------------------|-------|
+  | Total             |       0       |           0          |            2            |   2   |
+  |-------------------|---------------|----------------------|-------------------------|-------|
 
 """.trimIndent()
 
@@ -195,7 +202,8 @@ body {
 }
 h3 {
     font-size: 12pt;
-}</style>
+}
+</style>
 </head>
 <body>
 <h1>Overview</h1>

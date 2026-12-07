@@ -1,12 +1,13 @@
 package io.github.usefulness.tasks.workers
 
-import com.pinterest.ktlint.cli.reporter.core.api.KtlintCliError
-import com.pinterest.ktlint.cli.reporter.core.api.KtlintCliError.Status
-import com.pinterest.ktlint.rule.engine.api.Code
-import com.pinterest.ktlint.rule.engine.api.LintError
-import com.pinterest.ktlint.rule.engine.core.api.AutocorrectDecision
+import io.github.ktlint.core.cli.reporter.core.api.KtlintCliError
+import io.github.ktlint.core.cli.reporter.core.api.KtlintCliError.Status
+import io.github.ktlint.core.rule.engine.api.Code
+import io.github.ktlint.core.rule.engine.api.LintError
+import io.github.ktlint.core.rule.engine.core.api.AutocorrectDecision
 import io.github.usefulness.support.KtlintErrorResult
 import io.github.usefulness.support.KtlintRunMode
+import io.github.usefulness.support.checkNoKtlint1RuleSets
 import io.github.usefulness.support.createKtlintEngine
 import io.github.usefulness.support.resetEditorconfigCacheIfNeeded
 import io.github.usefulness.support.writeTo
@@ -18,7 +19,6 @@ import org.gradle.api.provider.Property
 import org.gradle.internal.logging.slf4j.DefaultContextAwareTaskLogger
 import org.gradle.workers.WorkAction
 import org.gradle.workers.WorkParameters
-import org.jetbrains.kotlin.utils.addToStdlib.applyIf
 
 internal abstract class KtlintWorker : WorkAction<KtlintWorker.Parameters> {
     private val logger = DefaultContextAwareTaskLogger(Logging.getLogger(KtlintWorker::class.java))
@@ -29,6 +29,7 @@ internal abstract class KtlintWorker : WorkAction<KtlintWorker.Parameters> {
         val projectDir = parameters.projectDirectory.asFile.get()
         val files = parameters.files
 
+        checkNoKtlint1RuleSets()
         val ktLintEngine = createKtlintEngine(
             disabledRules = parameters.disabledRules.get(),
             experimentalRules = parameters.experimentalRules.get(),
@@ -43,7 +44,7 @@ internal abstract class KtlintWorker : WorkAction<KtlintWorker.Parameters> {
         }
         if (logger.isDebugEnabled) {
             logger.debug(
-                "Resolved RuleSetProviders = ${ktLintEngine.ruleProviders.joinToString { it.createNewRuleInstance().ruleId.value }}",
+                "Resolved RuleSetProviders = ${ktLintEngine.ruleProviders.joinToString { it.ruleId.value }}",
             )
         }
 
@@ -132,7 +133,7 @@ private fun LintError.toKtlintCliErrorForFormat(corrected: Boolean): KtlintCliEr
     line = line,
     col = col,
     ruleId = ruleId.value,
-    detail = detail.applyIf(!corrected) { "$this (cannot be auto-corrected)" },
+    detail = if (corrected) detail else "$detail (cannot be auto-corrected)",
     status = if (corrected) {
         Status.FORMAT_IS_AUTOCORRECTED
     } else {

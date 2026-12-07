@@ -14,7 +14,7 @@ class ConventionsPlugin : Plugin<Project> {
             val kotlinVersion = getKotlinPluginVersion()
             configurations.matching { it.name != "detekt" && !it.name.startsWith("ktlint") && !it.name.startsWith("dokka") }.configureEach { configuration ->
                 configuration.resolutionStrategy.eachDependency { details ->
-                    if (details.requested.group == "org.jetbrains.kotlin" && details.requested.name.startsWith("kotlin")) {
+                    if (details.requested.group == "org.jetbrains.kotlin" && details.requested.name.startsWith("kotlin") && !details.requested.name.startsWith("kotlin-analysis-api")) {
                         details.useVersion(kotlinVersion)
                     }
                 }

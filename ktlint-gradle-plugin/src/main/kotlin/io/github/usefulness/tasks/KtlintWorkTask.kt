@@ -128,6 +128,7 @@ public abstract class KtlintWorkTask(
             spec.forkOptions { options ->
                 options.maxHeapSize = workerMaxHeapSize.get()
                 options.jvmArgs = jvmArgs.get()
+                options.systemProperty("kotlin-logging.logStartupMessage", false)
             }
         }
 
@@ -153,6 +154,7 @@ public abstract class KtlintWorkTask(
             spec.classpath.setFrom(ktlintClasspath, reportersConfiguration)
             spec.forkOptions { options ->
                 options.maxHeapSize = workerMaxHeapSize.get()
+                options.systemProperty("kotlin-logging.logStartupMessage", false)
             }
         }
 

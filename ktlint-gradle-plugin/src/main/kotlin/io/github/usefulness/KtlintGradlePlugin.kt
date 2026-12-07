@@ -8,6 +8,7 @@ import io.github.usefulness.tasks.CheckEditorConfigTask
 import io.github.usefulness.tasks.FormatTask
 import io.github.usefulness.tasks.KtlintWorkTask
 import io.github.usefulness.tasks.LintTask
+import org.gradle.api.GradleException
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.api.artifacts.Configuration
@@ -19,6 +20,7 @@ public class KtlintGradlePlugin : Plugin<Project> {
         private const val KTLINT_CONFIGURATION_NAME = "ktlint"
         private const val RULE_SET_CONFIGURATION_NAME = "ktlintRuleSet"
         private const val REPORTERS_CONFIGURATION_NAME = "ktlintReporters"
+        private const val MIN_KTLINT_MAJOR_VERSION = 2
     }
 
     private val extendablePlugins = mapOf(
@@ -131,12 +133,14 @@ public class KtlintGradlePlugin : Plugin<Project> {
 
             val dependencyProvider = provider {
                 val ktlintVersion = pluginExtension.ktlintVersion.get()
-                val ktlintDependency = when (ktlintVersion.substringBefore('.').toIntOrNull()) {
-                    0 -> "com.pinterest:ktlint:$ktlintVersion"
-                    1 -> "com.pinterest.ktlint:ktlint-cli:$ktlintVersion"
-                    else -> "io.github.ktlint.core:ktlint-cli:$ktlintVersion"
+                val majorVersion = ktlintVersion.substringBefore('.').toIntOrNull()
+                if (majorVersion != null && majorVersion < MIN_KTLINT_MAJOR_VERSION) {
+                    throw GradleException(
+                        "ktlint $ktlintVersion is not supported, the minimum supported ktlint version is $MIN_KTLINT_MAJOR_VERSION.0.0. " +
+                            "Use io.github.usefulness.ktlint-gradle-plugin 0.14.x to run ktlint 1.x",
+                    )
                 }
-                this@createKtlintConfiguration.dependencies.create(ktlintDependency)
+                this@createKtlintConfiguration.dependencies.create("io.github.ktlint.core:ktlint-cli:$ktlintVersion")
             }
 
             dependencies.addLater(dependencyProvider)
