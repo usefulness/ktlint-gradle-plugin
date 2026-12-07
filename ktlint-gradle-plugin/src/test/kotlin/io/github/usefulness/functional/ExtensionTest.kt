@@ -83,7 +83,7 @@ internal class ExtensionTest : WithGradleTest.Kotlin() {
         buildAndFail("formatKotlin").apply {
             assertThat(task(":formatKotlinMain")?.outcome).isEqualTo(TaskOutcome.FAILED)
             assertThat(output).contains("FileName.kt:1:1: Format could not fix > [standard:filename]")
-            assertThat(output).contains("SomeClass.kt:1:32: Format fixed > [standard:colon-spacing]")
+            assertThat(output).contains("SomeClass.kt:1:36: Format fixed > [standard:parameter-list-spacing]")
         }
 
         projectRoot.resolve("src/main/kotlin/FileName.kt") {
@@ -97,7 +97,7 @@ internal class ExtensionTest : WithGradleTest.Kotlin() {
 
         build("formatKotlin").apply {
             assertThat(task(":formatKotlinMain")?.outcome).isEqualTo(TaskOutcome.SUCCESS)
-            assertThat(output).contains("FileName.kt:1:31: Format fixed > [standard:colon-spacing]")
+            assertThat(output).contains("FileName.kt:1:35: Format fixed > [standard:parameter-list-spacing]")
         }
     }
 
@@ -205,7 +205,41 @@ internal class ExtensionTest : WithGradleTest.Kotlin() {
                 }
                 
                 ktlint {
-                    ktlintVersion = "0.32.0"
+                    ktlintVersion = "2.0.0-ALPHA-5"
+                }
+                
+                """.trimIndent()
+            writeText(buildScript)
+        }
+        projectRoot.resolve("src/main/kotlin/FileName.kt") {
+            writeText(kotlinClass("FileName"))
+        }
+
+        build("lintKotlin").apply {
+            assertThat(task(":lintKotlinMain")?.outcome).isEqualTo(TaskOutcome.SUCCESS)
+        }
+        build("dependencies", "--configuration", "ktlint").apply {
+            assertThat(output).contains("io.github.ktlint.core:ktlint-cli:2.0.0-ALPHA-5")
+        }
+    }
+
+    @Test
+    fun `fails on unsupported ktlint version`() {
+        projectRoot.resolve("build.gradle") {
+            // language=groovy
+            val buildScript =
+                """
+                plugins {
+                    id 'kotlin'
+                    id 'io.github.usefulness.ktlint-gradle-plugin'
+                }
+                
+                repositories {
+                    mavenCentral()
+                }
+                
+                ktlint {
+                    ktlintVersion = "1.8.0"
                 }
                 
                 """.trimIndent()
@@ -216,12 +250,7 @@ internal class ExtensionTest : WithGradleTest.Kotlin() {
         }
 
         buildAndFail("lintKotlin").apply {
-            assertThat(task(":lintKotlinMain")?.outcome).isEqualTo(TaskOutcome.FAILED)
-            val expectedMessage = "ClassNotFoundException: com.pinterest.ktlint.cli.ruleset.core.api.RuleSetProviderV3"
-            assertThat(output).contains(expectedMessage)
-        }
-        build("dependencies", "--configuration", "ktlint").apply {
-            assertThat(output).contains("com.pinterest:ktlint:0.32.0")
+            assertThat(output).contains("ktlint 1.8.0 is not supported, the minimum supported ktlint version is 2.0.0")
         }
     }
 
@@ -245,7 +274,7 @@ internal class ExtensionTest : WithGradleTest.Kotlin() {
                     reporters = ["checkstyle", "html", "json", "plain", "sarif"]
                     experimentalRules = true
                     disabledRules = ["no-wildcard-imports", "experimental:annotation", "your-custom-rule:no-bugs"]
-                    ktlintVersion = "0.49.0"
+                    ktlintVersion = "2.0.0"
                     chunkSize = 50
                     baselineFile.set(file("config/ktlint_baseline.xml"))
                 }
